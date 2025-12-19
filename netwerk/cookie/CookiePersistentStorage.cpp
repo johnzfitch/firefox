@@ -2145,8 +2145,9 @@ nsresult CookiePersistentStorage::InitDBConnInternal() {
   // Grow cookie db in 512KB increments
   mDBConn->SetGrowthIncrement(512 * 1024, ""_ns);
 
-  // make operations on the table asynchronous, for performance
-  mDBConn->ExecuteSimpleSQL("PRAGMA synchronous = OFF"_ns);
+  // PATCHED: Changed from OFF to NORMAL for crash safety on SIGKILL
+  // See: https://bugzilla.mozilla.org/show_bug.cgi?id=1158387
+  mDBConn->ExecuteSimpleSQL("PRAGMA synchronous = NORMAL"_ns);
 
   // Use write-ahead-logging for performance. We cap the autocheckpoint limit at
   // 16 pages (around 500KB).
